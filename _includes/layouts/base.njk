@@ -33,8 +33,9 @@
       type="font/woff2"
       crossorigin>
     <link rel="stylesheet" href="{{ '/dist/output.css' | url }}"/>
+    {% if homepage %}{% include "palette.njk" %}{% endif %}
   </head>
-  <body class="h-full">
+  <body class="h-full{% if homepage %} home{% endif %}">
     <main>
       {{ content | safe }}
     </main>

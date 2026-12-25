@@ -1,0 +1,113 @@
+.home {
+  --surface: var(--paper, #f6c6a1);
+  background: var(--surface);
+  color: var(--ink, #392c31);
+  font: 17px/1.48 "Helvetica Neue", Arial, sans-serif;
+}
+.hero, .content { width: min(88%, 800px); margin: auto; }
+.home a, .home button {
+  cursor: pointer;
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: .14em;
+}
+.home :is(a, button):hover { text-decoration-style: wavy; }
+.home header {
+  position: relative;
+  overflow: hidden;
+  background: var(--sky, #a1f6c6);
+  color: var(--title, #40233b);
+  --rise: clamp(34px, 5vw, 86px);
+}
+.home header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: clamp(24px, 3vw, 42px);
+  background: var(--surface);
+  mask: url("header-wave.svg") center bottom / clamp(128px, 18vw, 240px) 100% repeat-x;
+  pointer-events: none;
+}
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 48px;
+}
+.hero > a { position: absolute; right: 0; top: 16px; z-index: 1; }
+.hero > div { padding-bottom: calc(var(--rise) * .55); font: 500 22px "Fredoka One", sans-serif; }
+.hero h1 {
+  font: 700 clamp(44px, 5.6vw, 64px)/1.15 "Fredoka One", sans-serif;
+  letter-spacing: -.025em;
+  margin-bottom: 10px;
+}
+.hero button { letter-spacing: inherit; text-decoration-thickness: .055em; text-underline-offset: .1em; }
+.hero figure { position: relative; width: 33%; margin-right: 7%; }
+.hero figure::before {
+  content: "";
+  position: absolute;
+  inset: 16% -18% auto auto;
+  width: 128%;
+  aspect-ratio: 1;
+  background: var(--surface);
+  transform: rotate(50deg);
+  border-radius: 11%;
+}
+.hero img { position: relative; width: 100%; }
+.intro { margin-top: 32px; display: grid; grid-template-columns: 30% 1fr; gap: 5%; align-items: center; }
+.intro > img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12% 36% 12% 36%;
+}
+.intro p img { display: inline-block; margin-right: 5px; }
+.intro p + p { margin-top: 12px; }
+.content a { color: var(--link, #672441); }
+.content h2 {
+  color: var(--heading, #40233b);
+  font: 500 29px/1.2 "Fredoka One", sans-serif;
+  letter-spacing: -.015em;
+  margin: 36px 0 12px;
+}
+.content ul { list-style: disc; padding-left: 22px; margin-bottom: 16px; }
+.content li + li { margin-top: 6px; }
+.content nav {
+  display: flex;
+  gap: 12px;
+  overflow: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 0 12px;
+}
+.content nav a {
+  flex: 1 0 104px;
+  scroll-snap-align: start;
+  text-decoration: none;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.content nav img { width: 100%; margin-bottom: 7px; border-radius: 5px; }
+.content nav a:hover img { transform: translateY(-3px); }
+.content nav span { display: block; font-weight: 400; margin-top: 3px; }
+.content footer { display: flex; gap: 14px 24px; flex-wrap: wrap; padding-bottom: 48px; font-size: 16px; }
+.content footer img { display: inline-block; width: 19px; height: 19px; margin-right: 5px; }
+@media (max-width: 680px) {
+  .home { font-size: 16px; line-height: 1.52; }
+  .hero { display: block; text-align: center; }
+  .hero > div { padding: 0; font-size: 18px; }
+  .hero h1 { font-size: clamp(32px, 10vw, 46px); margin-bottom: 4px; }
+  .hero figure { width: min(46%, 200px); margin: 24px auto 0; }
+  .intro { display: block; margin-top: 22px; }
+  .intro > img { float: left; aspect-ratio: .9; margin: 8px 18px 9px 0; width: 33%; }
+
+  .intro p + p { clear: left; }
+  .intro p img { width: 26px; margin-right: 2px; }
+  .content h2 { font-size: 25px; margin: 27px 0 10px; }
+  .content nav { margin-right: -6vw; padding-right: 6vw; }
+  .content nav a { flex-basis: 28vw; font-size: 13px; }
+  .content footer { gap: 14px 18px; font-size: 15px; }
+  .content footer img { width: 16px; height: 16px; }
+}
