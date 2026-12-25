@@ -111,3 +111,28 @@
   .content footer { gap: 14px 18px; font-size: 15px; }
   .content footer img { width: 16px; height: 16px; }
 }
+
+.hero .name { position: relative; }
+#pronunciation {
+  position: absolute;
+  z-index: 2;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--title, #40233b);
+  color: var(--sky, #a1f6c6);
+  font: 14px/1.3 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: normal;
+  text-align: center;
+  visibility: hidden;
+}
+.name:not(.dismissed):is(:hover, :focus-within) #pronunciation { visibility: visible; }
+@media (max-width: 680px) {
+  .hero h1 { position: relative; }
+  .hero .name { position: static; }
+  #pronunciation { bottom: auto; top: 100%; }
+}

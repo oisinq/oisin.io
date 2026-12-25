@@ -12,7 +12,7 @@ eleventyNavigation:
   <div class="hero">
     <a href="/b/">Blog</a>
     <div>
-      <h1>Hi, I'm <button title="Hear my name (ush-een)" onclick="document.getElementById('voice').play()">Oisín</button> :)</h1>
+      <h1>Hi, I'm <span class="name"><button aria-describedby="pronunciation" onclick="document.getElementById('voice').play()">Oisín</button><span id="pronunciation" role="tooltip">It's an Irish name! It's pronounced [ush-een].</span></span> :)</h1>
       nice to meet you!
       <audio id="voice" src="/img/ush-een.mp3" preload="none"></audio>
     </div>
@@ -21,6 +21,16 @@ eleventyNavigation:
     </figure>
   </div>
 </header>
+
+<script>
+  const nameWrapper = document.querySelector(".hero .name");
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") nameWrapper.classList.add("dismissed");
+  });
+  for (const event of ["mouseenter", "focusin", "click"]) {
+    nameWrapper.addEventListener(event, () => nameWrapper.classList.remove("dismissed"));
+  }
+</script>
 
 <div class="content">
   <section class="intro" aria-label="About me">
