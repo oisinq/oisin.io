@@ -1,32 +1,31 @@
-import fetch from "node-fetch";
-
 export default async function () {
-  const lastfmApiKey = process.env.LASTFM_API_KEY;
+  const apiKey = process.env.LASTFM_API_KEY;
+  if (!apiKey) return [];
 
-  if (!lastfmApiKey) {
-    console.warn("You need to supply a lastfm API key to fetch album info.");
+  const url = new URL("https://ws.audioscrobbler.com/2.0/");
+  url.search = new URLSearchParams({
+    method: "user.gettopalbums",
+    user: "oisin1001",
+    api_key: apiKey,
+    format: "json",
+    period: "7day",
+    limit: "7",
+  });
+
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error("Last.fm unavailable");
+    const { topalbums } = await response.json();
+    return topalbums.album.map((album) => ({
+      artist: album.artist.name,
+      title: album.name,
+      imageSrc: album.image?.find((image) => image.size === "extralarge")?.["#text"],
+      alt: `Album art for the album "${album.name}" by ${album.artist.name}`,
+      url: album.url,
+    }));
+  } catch {
+    // The request URL contains the API key. Keep it out of build logs.
+    console.warn("Could not load Last.fm albums. Skipping the weekly list.");
     return [];
   }
-
-  // GitHub API: https://developer.github.com/v3/repos/#get
-  return fetch(
-    `https://ws.audioscrobbler.com/2.0/?method=user.gettopalbums&user=oisin1001&api_key=${lastfmApiKey}&format=json&period=7day&limit=7`
-  )
-    .then((res) => res.json()) // node-fetch option to transform to json
-    .then((json) => {
-      // prune the data to return only what we want
-      const albums = json.topalbums.album;
-
-      const formattedAlbums = albums.map((album) => ({
-        artist: album.artist.name,
-        title: album.name,
-        imageSrc: album.image.find((image) => image.size === "extralarge")[
-          "#text"
-        ],
-        alt: `Album art for the album "${album.name}" by ${album.artist.name}`,
-        url: album.url,
-      }));
-
-      return formattedAlbums;
-    });
 }
