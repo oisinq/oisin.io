@@ -1,0 +1,21 @@
+<script>
+  (() => {
+    const palettes = {{ palettes | dump | safe }};
+    const names = Object.keys(palettes);
+    const key = "oisin-palette";
+    let previous;
+    try {
+      previous = sessionStorage.getItem(key);
+    } catch { /* Storage is optional. */ }
+    const choices = names.filter(name => name !== previous);
+    const name = choices[Math.floor(Math.random() * choices.length)] || names[0];
+    const colours = palettes[name].split(" ");
+    ["sky", "paper", "title", "ink", "heading", "link"].forEach((role, i) => {
+      document.documentElement.style.setProperty("--" + role, "#" + colours[i]);
+    });
+    try {
+      sessionStorage.setItem(key, name);
+    } catch { /* Still random without storage. */ }
+  })();
+</script>
+<link rel="stylesheet" href="/css/home.css">
