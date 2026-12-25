@@ -60,7 +60,7 @@ tags:
     <li>I co-organised a student-run tech conference called <strong>SISTEM</strong> for two years. It raised €2,000 for charity.</li>
     <li>I built <strong>amhran.ie</strong>, which showcased a new Irish song every day.
       That was way too ambitious but was very fun to build (in ~a week).
-      Learn more on my blog <a href="/b/tags/amhran/">here</a>.</li>
+      Read my <a href="/b/tags/amhran/">blog posts about amhran.ie</a>.</li>
   </ul>
 
   {% if lastfm.length %}
@@ -69,7 +69,7 @@ tags:
       {% for album in lastfm %}
         {% if album.imageSrc %}
           <a href="{{ album.url | escape }}">
-            {% image src=album.imageSrc, alt=album.alt, sizes="144px" %}
+            {% image src=album.imageSrc, alt=album.alt, sizes="auto, (max-width:680px) 28vw, 104px", widths=[104,150,210,300,null] %}
             {{ album.title | escape }}
             <span>{{ album.artist | escape }}</span>
           </a>
