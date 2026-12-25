@@ -1,24 +1,24 @@
 import { DateTime } from "luxon";
-import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import Image from "@11ty/eleventy-img";
-import pluginNavigation from "@11ty/eleventy-navigation";
 import pluginRss from "@11ty/eleventy-plugin-rss";
 import pluginSyntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import markdownIt from "markdown-it";
 import markdownItAnchor from "markdown-it-anchor";
 import striptags from "striptags";
-import fetch from "node-fetch";
-
 let markdownExcerptRenderer;
 
 export default function (eleventyConfig) {
   // Add plugins
   eleventyConfig.addPlugin(pluginRss);
   eleventyConfig.addPlugin(pluginSyntaxHighlight);
-  eleventyConfig.addPlugin(pluginNavigation);
-
-  // https://www.11ty.dev/docs/data-deep-merge/
-  eleventyConfig.setDataDeepMerge(true);
+  // Compile after rendering so Tailwind sees classes in generated HTML too.
+  eleventyConfig.addWatchTarget("./tailwind.config.js");
+  eleventyConfig.on("eleventy.after", ({ dir }) => {
+    execFileSync("tailwindcss", [
+      "-i", "css/index.css", "-o", `${dir.output}/dist/output.css`, "--minify",
+    ], { stdio: "inherit" });
+  });
 
   // Alias `layout: post` to `layout: layouts/post.njk`
   eleventyConfig.addLayoutAlias("post", "layouts/post.njk");
@@ -44,11 +44,6 @@ export default function (eleventyConfig) {
     }
 
     return array.slice(0, n);
-  });
-
-  // Return the smallest number argument
-  eleventyConfig.addFilter("min", (...numbers) => {
-    return Math.min.apply(null, numbers);
   });
 
   function filterTagList(tags) {
@@ -93,24 +88,6 @@ export default function (eleventyConfig) {
   eleventyConfig.setLibrary("md", markdownLibrary);
   markdownExcerptRenderer = markdownLibrary;
 
-  // Override Browsersync defaults (used only with --serve)
-  eleventyConfig.setBrowserSyncConfig({
-    callbacks: {
-      ready: function (err, browserSync) {
-        const content_404 = fs.readFileSync("_site/404.html");
-
-        browserSync.addMiddleware("*", (req, res) => {
-          // Provides the 404 content without redirect.
-          res.writeHead(404, { "Content-Type": "text/html; charset=UTF-8" });
-          res.write(content_404);
-          res.end();
-        });
-      },
-    },
-    ui: false,
-    ghostMode: false,
-  });
-
   // @oisinq_ enables excerpts for posts (via 11ty docs)
   eleventyConfig.setFrontMatterParsingOptions({
     excerpt: true,
@@ -121,6 +98,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addShortcode("spotify", (id) => {
     return `<iframe
         src="https://open.spotify.com/embed/track/${id}"
+        loading="lazy"
+        title="Spotify track"
         width="300"
         height="380"
         frameborder="0"
@@ -130,24 +109,17 @@ export default function (eleventyConfig) {
 
   eleventyConfig.addNunjucksAsyncShortcode("twitter", async (url) => {
     try {
-      return await fetch(`https://publish.twitter.com/oembed?url=${url}`)
-        .then((res) => res.json())
-        .then((json) => json.html);
+      const endpoint = new URL("https://publish.twitter.com/oembed");
+      endpoint.searchParams.set("url", url);
+      const response = await fetch(endpoint, { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const { html } = await response.json();
+      if (!html) throw new Error("Missing embed");
+      return html;
     } catch (err) {
       console.warn(`Twitter embed failed for ${url}: ${err.message}`);
       return `<a href="${url}">${url}</a>`;
     }
-  });
-
-  eleventyConfig.addFilter("permalinkDate", (dateObj) => {
-    return DateTime.fromJSDate(dateObj, { zone: "utc" }).toFormat("yyyy/LL/dd");
-  });
-
-  eleventyConfig.addFilter("addEllipses", (content) => {
-    const trimmed = content.trim();
-
-    if (trimmed.slice(-1) === ".") return `${trimmed}..`;
-    return `${trimmed}...`;
   });
 
   eleventyConfig.addShortcode("excerpt", (article) => extractExcerpt(article));
@@ -155,40 +127,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addNunjucksAsyncShortcode("image", imageShortcode);
 
   return {
-    // Control which files Eleventy will process
-    // e.g.: *.md, *.njk, *.html, *.liquid
     templateFormats: ["md", "njk", "html", "liquid"],
-
-    // -----------------------------------------------------------------
-    // If your site deploys to a subdirectory, change `pathPrefix`.
-    // Don’t worry about leading and trailing slashes, we normalize these.
-
-    // If you don’t have a subdirectory, use "" or "/" (they do the same thing)
-    // This is only used for link URLs (it does not affect your file structure)
-    // Best paired with the `url` filter: https://www.11ty.dev/docs/filters/url/
-
-    // You can also pass this in on the command line using `--pathprefix`
-
-    // Optional (default is shown)
-    pathPrefix: "/",
-    // -----------------------------------------------------------------
-
-    // Pre-process *.md files with: (default: `liquid`)
     markdownTemplateEngine: "njk",
-
-    // Pre-process *.html files with: (default: `liquid`)
     htmlTemplateEngine: "njk",
-
-    // Opt-out of pre-processing global data JSON files: (default: `liquid`)
-    dataTemplateEngine: false,
-
-    // These are all optional (defaults are shown):
-    dir: {
-      input: ".",
-      includes: "_includes",
-      data: "_data",
-      output: "_site",
-    },
   };
 }
 
