@@ -19,3 +19,9 @@
   })();
 </script>
 <link rel="stylesheet" href="/css/home.css">
+{% set wave %}{% include "header-wave.svg" %}{% endset %}
+<style>
+  .home header::after {
+    mask-image: url("data:image/svg+xml,{{ wave | trim | urlencode }}");
+  }
+</style>

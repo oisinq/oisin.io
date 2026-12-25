@@ -25,7 +25,9 @@
   inset: auto 0 -1px;
   height: clamp(24px, 3vw, 42px);
   background: var(--surface);
-  mask: url("header-wave.svg") center bottom / clamp(128px, 18vw, 240px) 100% repeat-x;
+  mask-position: center bottom;
+  mask-size: clamp(128px, 18vw, 240px) 100%;
+  mask-repeat: repeat-x;
   pointer-events: none;
 }
 .hero {
